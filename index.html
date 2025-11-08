@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda Tadeísta</title>
+  <meta name="description" content="Tienda oficial de la Universidad Jorge Tadeo Lozano" />
+
+  <style>
+    :root {
+      --azul-tadeo: #003a70;
+      --amarillo-tadeo: #f7b500;
+      --blanco: #ffffff;
+      --gris-claro: #f4f4f4;
+      --texto: #0a0a0a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--gris-claro);
+      color: var(--texto);
+      margin: 0;
+      padding: 20px;
+    }
+
+    header {
+      background: var(--azul-tadeo);
+      color: var(--blanco);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 { margin: 0; color: var(--amarillo-tadeo); }
+
+    #productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .producto {
+      background: var(--blanco);
+      border: 2px solid var(--azul-tadeo);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      transition: transform 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .producto:hover { transform: scale(1.02); }
+
+    .producto img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .button {
+      background: var(--amarillo-tadeo);
+      border: none;
+      color: var(--azul-tadeo);
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.3s;
+    }
+
+    .button:hover { background: var(--azul-tadeo); color: var(--blanco); }
+
+    .carrito {
+      background: var(--blanco);
+      border: 2px solid var(--azul-tadeo);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 30px;
+    }
+
+    #lista-carrito li {
+      background: var(--gris-claro);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .qty button {
+      border: none;
+      background: var(--azul-tadeo);
+      color: var(--blanco);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+
+    .remove {
+      background: #dc3545;
+      color: var(--blanco);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .acciones button {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .vaciar { background: #dc3545; color: #fff; }
+    .finalizar { background: var(--azul-tadeo); color: var(--blanco); }
+
+    .totales p { margin: 6px 0; }
+    .totales .total { font-size: 18px; color: var(--azul-tadeo); }
+
+    .pago {
+      margin-top: 20px;
+      background: var(--gris-claro);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .pago h3 {
+      margin-top: 0;
+      color: var(--azul-tadeo);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Tienda Tadeísta 🎓</h1>
+    <p>Productos oficiales de la Universidad Jorge Tadeo Lozano</p>
+  </header>
+
+  <main>
+    <section id="productos"></section>
+
+    <section class="carrito">
+      <h2>🛒 Carrito</h2>
+      <p><strong>Productos: <span id="cantidad-carrito">0</span></strong></p>
+      <ul id="lista-carrito"></ul>
+
+      <div class="totales">
+        <p>Subtotal: <strong id="subtotal-text">$0</strong></p>
+        <p class="total">Total: <strong id="total-text">$0</strong></p>
+      </div>
+
+      <div class="acciones">
+        <button id="btn-vaciar" class="vaciar">Vaciar</button>
+        <button id="btn-finalizar" class="finalizar">Finalizar</button>
+      </div>
+
+      <div class="pago">
+        <h3>💳 Pago con PayPal</h3>
+        <div id="paypal-button-container" style="display:none; margin-top:10px;"></div>
+        <p style="font-size: 14px; color:#555;">
+          ⚠️ Usa un <strong>Client ID Sandbox</strong> de PayPal para pruebas.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- SDK PayPal Sandbox -->
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD&components=buttons"></script>
+
+  <script>
+    // === DATASET ACTUALIZADO ===
+    const productos = [
+      {
+        id: 1,
+        nombre: "Hoodie Universidad Jorge Tadeo Lozano",
+        precio: 120000,
+        categoria: "ropa",
+        img: "https://i.postimg.cc/1RTYR755/8411a67c-da31-4437-8e49-610a275336d1.png"
+      },
+      {
+        id: 2,
+        nombre: "Gorra Oficial UJTL",
+        precio: 55000,
+        categoria: "accesorios",
+        img: "https://i.postimg.cc/jS9zPm9B/b136d28f-4fdb-4148-9f8c-33a4cc29db91.png"
+      },
+      {
+        id: 3,
+        nombre: "Bermuda Negra UJTL",
+        precio: 80000,
+        categoria: "ropa",
+        img: "https://i.postimg.cc/rm2xYWq7/Chat-GPT-Image-7-nov-2025-19-43-13.png"
+      }
+    ];
+
+    // === ESTADO Y FORMATOS ===
+    const carrito = new Map();
+    const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" });
+
+    const el = {
+      productos: document.getElementById("productos"),
+      lista: document.getElementById("lista-carrito"),
+      subtotal: document.getElementById("subtotal-text"),
+      total: document.getElementById("total-text"),
+      cantidad: document.getElementById("cantidad-carrito"),
+      vaciar: document.getElementById("btn-vaciar"),
+      finalizar: document.getElementById("btn-finalizar"),
+      paypal: document.getElementById("paypal-button-container")
+    };
+
+    // === RENDER PRODUCTOS ===
+    function renderProductos(lista) {
+      el.productos.innerHTML = "";
+      lista.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "producto";
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.nombre}">
+          <h3>${p.nombre}</h3>
+          <p><strong>${money.format(p.precio)}</strong></p>
+          <button class="button" data-add="${p.id}">Agregar al carrito</button>
+        `;
+        el.productos.appendChild(card);
+      });
+    }
+
+    // === RENDER CARRITO Y TOTALES ===
+    function renderCarrito() {
+      el.lista.innerHTML = "";
+      let subtotal = 0;
+      carrito.forEach(p => {
+        subtotal += p.precio * p.cantidad;
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span>${p.nombre} — ${money.format(p.precio)} x ${p.cantidad}</span>
+          <div class="qty">
+            <button data-dec="${p.id}">−</button>
+            <button data-inc="${p.id}">+</button>
+            <button class="remove" data-del="${p.id}">❌</button>
+          </div>
+        `;
+        el.lista.appendChild(li);
+      });
+      el.subtotal.textContent = money.format(subtotal);
+      el.total.textContent = money.format(subtotal);
+      el.cantidad.textContent = [...carrito.values()].reduce((a, i) => a + i.cantidad, 0);
+      localStorage.setItem("carrito_tadeo", JSON.stringify([...carrito.entries()]));
+      renderPayPal(subtotal);
+    }
+
+    // === PAYPAL SANDBOX ===
+    function renderPayPal(totalCOP) {
+      if (typeof paypal === "undefined") return;
+      if (totalCOP <= 0) {
+        el.paypal.style.display = "none";
+        el.paypal.innerHTML = "";
+        return;
+      }
+
+      el.paypal.style.display = "block";
+      el.paypal.innerHTML = "";
+
+      const approxUSD = (totalCOP / 4000).toFixed(2);
+
+      paypal.Buttons({
+        style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal' },
+        createOrder: (data, actions) => {
+          return actions.order.create({
+            purchase_units: [{
+              amount: { value: approxUSD, currency_code: "USD" },
+              description: "Compra Tienda Tadeísta - Universidad Jorge Tadeo Lozano"
+            }]
+          });
+        },
+        onApprove: (data, actions) => actions.order.capture().then(details => {
+          alert(`✅ Gracias ${details.payer.name.given_name || ''}, tu pago fue aprobado.`);
+          carrito.clear();
+          renderCarrito();
+        }),
+        onError: (err) => {
+          console.error(err);
+          alert("⚠️ Error en el pago. Intenta nuevamente.");
+        }
+      }).render("#paypal-button-container");
+    }
+
+    // === OPERACIONES CARRITO ===
+    function add(id) {
+      const p = productos.find(x => x.id === id);
+      if (!p) return;
+      const it = carrito.get(id);
+      if (it) it.cantidad++;
+      else carrito.set(id, { ...p, cantidad: 1 });
+      renderCarrito();
+    }
+    function dec(id) {
+      const it = carrito.get(id);
+      if (!it) return;
+      it.cantidad--;
+      if (it.cantidad <= 0) carrito.delete(id);
+      renderCarrito();
+    }
+    function del(id) {
+      carrito.delete(id);
+      renderCarrito();
+    }
+
+    // === EVENTOS ===
+    document.addEventListener("click", e => {
+      const addBtn = e.target.closest("[data-add]");
+      const incBtn = e.target.closest("[data-inc]");
+      const decBtn = e.target.closest("[data-dec]");
+      const delBtn = e.target.closest("[data-del]");
+      if (addBtn) add(+addBtn.dataset.add);
+      if (incBtn) add(+incBtn.dataset.inc);
+      if (decBtn) dec(+decBtn.dataset.dec);
+      if (delBtn) del(+delBtn.dataset.del);
+    });
+
+    el.vaciar.addEventListener("click", () => { carrito.clear(); renderCarrito(); });
+    el.finalizar.addEventListener("click", () => {
+      if (carrito.size === 0) return alert("Tu carrito está vacío");
+      alert("✅ Pedido confirmado (simulado).");
+      carrito.clear();
+      renderCarrito();
+    });
+
+    // === INIT ===
+    renderProductos(productos);
+    const data = localStorage.getItem("carrito_tadeo");
+    if (data) JSON.parse(data).forEach(([k, v]) => carrito.set(+k, v));
+    renderCarrito();
+  </script>
+</body>
+</html>
